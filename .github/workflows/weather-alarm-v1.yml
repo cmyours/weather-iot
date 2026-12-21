@@ -1,0 +1,21 @@
+name: Publish WeatherAlarm 1.0.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/weather-alarm-v1.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.event.before == 'b039a29644f4dff3ff994e94430fe6063fe2db18'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify and publish the Windows package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: cmyours/weather-iot
+        run: |
+          gh api repos/cmyours/weather-iot/contents/public/WeatherAlarm.zip?ref=b039a29644f4dff3ff994e94430fe6063fe2db18 -H "Accept: application/vnd.github.raw+json" > WeatherAlarm.zip
+          echo 'A0D2B13663D0A6ADB73A410CA9D6DBF8D928527CC1014B87599BF05DF96A9AA1  WeatherAlarm.zip' | sha256sum -c -
+          gh release create v1.0.0 WeatherAlarm.zip --target b039a29644f4dff3ff994e94430fe6063fe2db18 --title "날씨 한눈에 Windows 알림 프로그램 v1.0.0" --notes "WeatherAlarm.zip의 압축을 풀고 WeatherAlarm.exe를 실행하세요. 지역과 시각을 선택한 뒤 매일 알림 저장을 누르면 됩니다. PC가 켜져 있고 프로그램이 실행 중일 때 한국 시간 기준으로 알림을 받습니다."
