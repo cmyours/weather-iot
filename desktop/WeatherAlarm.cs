@@ -161,15 +161,25 @@ class Alarm : Form {
         Popup(text??(names[index]+"의 최신 날씨를 가져오지 못했어요.\r\n인터넷 연결과 PC 시간을 확인해 주세요."),demo);
     }
     void Popup(string body,bool demo){
-        var f=new Form{TopMost=true};
-        f.SuspendLayout(); Style(f,387,demo?"날씨 알림 테스트":"오늘의 날씨");
-        Place(f,new Label{Font=new Font(Font.FontFamily,15,FontStyle.Bold),ForeColor=blue},demo?"테스트 알림":"오늘의 외출 준비",24,20,430,42);
-        Place(f,new TextBox{Multiline=true,ReadOnly=true,BorderStyle=BorderStyle.None,ScrollBars=ScrollBars.Vertical,BackColor=Color.White,ForeColor=ink,Font=new Font(Font.FontFamily,11),TabStop=false},body,26,70,425,232);
-        var ok=new Button();
-        ActionButton(f,ok,"확인",260,317,186,true,(s,e)=>f.Close());
-        ActionButton(f,new Button(),"날씨 한눈에 열기",26,317,220,false,(s,e)=>{try{Process.Start(Home);}catch{MessageBox.Show(Home);}});
-        f.AcceptButton=ok; f.ResumeLayout(true);f.Show();ok.Focus();
+        var f=BuildPopup(body,demo);
+        f.Show();
         System.Media.SystemSounds.Asterisk.Play();
+    }
+    Form BuildPopup(string body,bool demo){
+        var f=new Form{TopMost=true};
+        f.SuspendLayout(); Style(f,340,demo?"날씨 알림 테스트":"오늘의 날씨");
+        Place(f,new Label{Font=new Font(Font.FontFamily,15,FontStyle.Bold),ForeColor=blue},demo?"테스트 알림":"오늘의 외출 준비",24,20,430,42);
+        var parts=body.Split(new[]{"\r\n\r\n"},3,StringSplitOptions.None);
+        bool valid=parts.Length==3;
+        Place(f,new Label{Font=new Font(Font.FontFamily,11,FontStyle.Bold)},parts[0].Split('\r')[0],26,69,422,28);
+        if(valid)Place(f,new Label{ForeColor=Color.FromArgb(79,99,125)},parts[1],26,111,422,24);
+        string tips=valid?parts[2].Replace("체감온도가 영하권이거나 0°C예요. 두꺼운 외투를 추천해요.","두꺼운 외투를 챙기세요.").Replace("지금 강수가 있어요. 우산을 챙기세요.","우산을 챙기세요.").Replace("바람이 강해요. 바람막이를 챙기세요.","강풍에 대비해 바람막이를 챙기세요.").Replace("쌀쌀한 날씨예요. 겉옷을 챙기세요.","겉옷을 챙기세요.").Replace("더운 날씨예요. 가벼운 옷을 추천해요.","가벼운 옷을 추천해요."):"인터넷 연결과 PC 시간을 확인해 주세요.";
+        var box=new Label{Name="Advice",AutoSize=false,BackColor=Color.FromArgb(236,244,255),ForeColor=ink,Padding=new Padding(16,8,16,8),TextAlign=ContentAlignment.MiddleLeft,UseMnemonic=false,Font=new Font(Font.FontFamily,11)};
+        Place(f,box,tips,26,149,422,104);
+        var ok=new Button();
+        ActionButton(f,ok,"확인",260,273,188,true,(s,e)=>f.Close());
+        ActionButton(f,new Button(),"날씨 한눈에 열기",26,273,220,false,(s,e)=>{try{Process.Start(Home);}catch{MessageBox.Show(Home);}});
+        f.AcceptButton=ok; f.ResumeLayout(true); f.ActiveControl=ok; return f;
     }
     [STAThread] static int Main(string[] args){
         Application.EnableVisualStyles();
@@ -201,6 +211,20 @@ class Alarm : Form {
         using(var f=new Alarm(true)){
             if(f.city.Items.Count!=12 || f.city.SelectedIndex!=1 || ids[f.city.SelectedIndex]!="seoul" || json.Deserialize<Settings>("{\"City\":0}").City!=0)return 6;
             f.TickClock();
+            report.current.temperature_2m=2.4;
+            report.sky="구름 조금";
+            report.tips=new[]{"체감온도가 영하권이거나 0°C예요. 두꺼운 외투를 추천해요."};
+            for(int i=1;i<=2;i++){
+                if(i==2)report.tips=new[]{"15시 강수 확률이 100%예요. 우산을 챙기세요.",report.tips[0],"바람이 강해요. 바람막이를 챙기세요."};
+                using(var popup=f.BuildPopup(report.Format("서울",now),false))
+                using(var image=new Bitmap(popup.ClientSize.Width,popup.ClientSize.Height)){
+                    var advice=popup.Controls["Advice"];
+                    if(advice.GetPreferredSize(new Size(advice.Width,0)).Height>advice.Height)return 8;
+                    using(var g=Graphics.FromImage(image))g.Clear(Color.White);
+                    foreach(Control child in popup.Controls)child.DrawToBitmap(image,child.Bounds);
+                    image.Save("preview"+i+".png");
+                }
+            }
             using(var b=new Bitmap(f.ClientSize.Width,f.ClientSize.Height)){
                 using(var g=Graphics.FromImage(b))g.Clear(Color.White);
                 foreach(Control control in f.Controls)control.DrawToBitmap(b,control.Bounds);
