@@ -35,8 +35,8 @@ public class Report {
         if(city!=expected || current==null || !current.temperature_2m.HasValue || tips==null || string.IsNullOrEmpty(sky)) throw new InvalidDataException();
         var at=DateTime.ParseExact(current.time,"yyyy-MM-dd'T'HH:mm",CultureInfo.InvariantCulture);
         if((now-at).TotalMinutes>90 || (at-now).TotalMinutes>10) throw new InvalidDataException();
-        string feels=current.apparent_temperature.HasValue ? "   체감 "+current.apparent_temperature+"°C" : "";
-        return city+"   "+sky+"   "+current.temperature_2m+"°C"+feels+"\r\n"+at.ToString("MM/dd HH:mm")+" 기준  ·  Open-Meteo\r\n\r\n"+string.Join("\r\n",tips);
+        string feels=current.apparent_temperature.HasValue ? "  |  체감 "+current.apparent_temperature+"°C" : "";
+        return city+"  |  "+sky+"  |  "+current.temperature_2m+"°C"+feels+"\r\n\r\n"+at.ToString("MM-dd HH:mm",CultureInfo.InvariantCulture)+" 기준  ·  Open-Meteo\r\n\r\n"+string.Join("\r\n",tips);
     }
 }
 class Alarm : Form {
@@ -162,12 +162,12 @@ class Alarm : Form {
     }
     void Popup(string body,bool demo){
         var f=new Form{TopMost=true};
-        f.SuspendLayout(); Style(f,345,demo?"날씨 알림 테스트":"오늘의 날씨");
+        f.SuspendLayout(); Style(f,387,demo?"날씨 알림 테스트":"오늘의 날씨");
         Place(f,new Label{Font=new Font(Font.FontFamily,15,FontStyle.Bold),ForeColor=blue},demo?"테스트 알림":"오늘의 외출 준비",24,20,430,42);
-        Place(f,new TextBox{Multiline=true,ReadOnly=true,BorderStyle=BorderStyle.None,ScrollBars=ScrollBars.Vertical,BackColor=Color.White,ForeColor=ink,Font=new Font(Font.FontFamily,11),TabStop=false},body,26,70,425,190);
+        Place(f,new TextBox{Multiline=true,ReadOnly=true,BorderStyle=BorderStyle.None,ScrollBars=ScrollBars.Vertical,BackColor=Color.White,ForeColor=ink,Font=new Font(Font.FontFamily,11),TabStop=false},body,26,70,425,232);
         var ok=new Button();
-        ActionButton(f,ok,"확인",260,275,186,true,(s,e)=>f.Close());
-        ActionButton(f,new Button(),"날씨 한눈에 열기",26,275,220,false,(s,e)=>{try{Process.Start(Home);}catch{MessageBox.Show(Home);}});
+        ActionButton(f,ok,"확인",260,317,186,true,(s,e)=>f.Close());
+        ActionButton(f,new Button(),"날씨 한눈에 열기",26,317,220,false,(s,e)=>{try{Process.Start(Home);}catch{MessageBox.Show(Home);}});
         f.AcceptButton=ok; f.ResumeLayout(true);f.Show();ok.Focus();
         System.Media.SystemSounds.Asterisk.Play();
     }
@@ -195,6 +195,8 @@ class Alarm : Form {
         if(s.Due(now)||!s.Due(now.AddDays(1))||s.Next(now).Day!=1)return 3;
         var report=new Report{city="서울",sky="맑음",current=new Report.Current{time="2026-12-31T23:45",temperature_2m=1},tips=new[]{"외투"}};
         if(!json.Deserialize<Report>(json.Serialize(report)).Format("서울",now).Contains("외투"))return 4;
+        report.current.apparent_temperature=-0.9;
+        if(!report.Format("서울",now).Contains("°C\r\n\r\n12-31 23:45"))return 7;
         try{report.Format("서울",now.AddHours(2));return 5;}catch(InvalidDataException){}
         using(var f=new Alarm(true)){
             if(f.city.Items.Count!=12 || f.city.SelectedIndex!=1 || ids[f.city.SelectedIndex]!="seoul" || json.Deserialize<Settings>("{\"City\":0}").City!=0)return 6;

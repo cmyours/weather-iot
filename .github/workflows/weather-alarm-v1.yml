@@ -1,4 +1,4 @@
-name: Publish WeatherAlarm 1.0.1
+name: Publish WeatherAlarm 1.0.2
 on:
   push:
     branches: [main]
@@ -7,7 +7,7 @@ permissions:
   contents: write
 jobs:
   publish:
-    if: github.event.before == '9cb8c446d7e54870e41f23f654c83823b30d70ec'
+    if: github.event.before == 'a6c188297b7e6c5ef3b9aca2c26f3dcc1f8f78d0'
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
@@ -17,8 +17,8 @@ jobs:
           GH_REPO: cmyours/weather-iot
         run: |
           gh api repos/cmyours/weather-iot/contents/public/WeatherAlarm.zip?ref=${GITHUB_SHA} --jq '.content' | base64 --decode > WeatherAlarm.zip
-          echo '850D8666A64DDE6AB07E7C59E9786BECF447627BA4766310DE2CAA00B4FAA669  WeatherAlarm.zip' | sha256sum -c -
-          gh release create v1.0.1 WeatherAlarm.zip --target ${GITHUB_SHA} --title "날씨 한눈에 Windows 알림 프로그램 v1.0.1" --notes "첫 실행 시 기본 지역을 서울로 변경했습니다. 기존 예약 지역은 유지됩니다. WeatherAlarm.zip의 압축을 풀고 WeatherAlarm.exe를 실행하세요. 지역과 시각을 선택한 뒤 매일 알림 저장을 누르면 됩니다. PC가 켜져 있고 프로그램이 실행 중일 때 한국 시간 기준으로 알림을 받습니다."
-          gh release download v1.0.1 --pattern WeatherAlarm.zip --dir check
+          echo '1E10833CF9F4C3492E7088169523B1DA43C3AB0AB460B3F1CB37B78010201DEE  WeatherAlarm.zip' | sha256sum -c -
+          gh release create v1.0.2 WeatherAlarm.zip --target ${GITHUB_SHA} --title "날씨 한눈에 Windows 알림 프로그램 v1.0.2" --notes "날씨 항목을 세로줄로 구분하고 기준 시각 앞에 한 줄을 띄웠습니다. 기존 예약 지역은 유지됩니다. WeatherAlarm.zip의 압축을 풀고 WeatherAlarm.exe를 실행하세요. 지역과 시각을 선택한 뒤 매일 알림 저장을 누르면 됩니다. PC가 켜져 있고 프로그램이 실행 중일 때 한국 시간 기준으로 알림을 받습니다."
+          gh release download v1.0.2 --pattern WeatherAlarm.zip --dir check
           cmp WeatherAlarm.zip check/WeatherAlarm.zip
-          gh release view v1.0.1 --json url,isDraft,assets --jq '{url, isDraft, files: [.assets[].name]}'
+          gh release view v1.0.2 --json url,isDraft,assets --jq '{url, isDraft, files: [.assets[].name]}'
