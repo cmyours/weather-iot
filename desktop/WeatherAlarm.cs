@@ -9,7 +9,7 @@ using System.Globalization;
 using System.Diagnostics;
 
 public class Settings {
-    public int City = 0, Minute = 480;
+    public int City = 1, Minute = 480;
     public bool Enabled;
     public string Last = "";
     public string Key(DateTime day) {
@@ -197,7 +197,7 @@ class Alarm : Form {
         if(!json.Deserialize<Report>(json.Serialize(report)).Format("서울",now).Contains("외투"))return 4;
         try{report.Format("서울",now.AddHours(2));return 5;}catch(InvalidDataException){}
         using(var f=new Alarm(true)){
-            if(f.city.Items.Count!=12)return 6;
+            if(f.city.Items.Count!=12 || f.city.SelectedIndex!=1 || ids[f.city.SelectedIndex]!="seoul" || json.Deserialize<Settings>("{\"City\":0}").City!=0)return 6;
             f.TickClock();
             using(var b=new Bitmap(f.ClientSize.Width,f.ClientSize.Height)){
                 using(var g=Graphics.FromImage(b))g.Clear(Color.White);

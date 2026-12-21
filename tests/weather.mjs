@@ -30,3 +30,9 @@ test('mock API success',async t=>{
  const r=await GET(new Request('http://localhost/api/weather?city=paju'))
  assert.equal((await r.json()).city,'파주')
 })
+
+test('default city is Seoul',async t=>{
+ t.mock.method(globalThis,'fetch',async()=>Response.json(sample))
+ const r=await GET(new Request('http://localhost/api/weather'))
+ assert.equal((await r.json()).city,'서울')
+})

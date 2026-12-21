@@ -1,4 +1,4 @@
-name: Publish WeatherAlarm 1.0.0
+name: Publish WeatherAlarm 1.0.1
 on:
   push:
     branches: [main]
@@ -7,7 +7,7 @@ permissions:
   contents: write
 jobs:
   publish:
-    if: github.event.before == 'd703bfd6154f897900c9faf5adaaed52496564e5'
+    if: github.event.before == '9cb8c446d7e54870e41f23f654c83823b30d70ec'
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
@@ -16,9 +16,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: cmyours/weather-iot
         run: |
-          gh api repos/cmyours/weather-iot/contents/public/WeatherAlarm.zip?ref=b039a29644f4dff3ff994e94430fe6063fe2db18 --jq '.content' | base64 --decode > WeatherAlarm.zip
-          echo 'A0D2B13663D0A6ADB73A410CA9D6DBF8D928527CC1014B87599BF05DF96A9AA1  WeatherAlarm.zip' | sha256sum -c -
-          gh release create v1.0.0 WeatherAlarm.zip --target b039a29644f4dff3ff994e94430fe6063fe2db18 --title "날씨 한눈에 Windows 알림 프로그램 v1.0.0" --notes "WeatherAlarm.zip의 압축을 풀고 WeatherAlarm.exe를 실행하세요. 지역과 시각을 선택한 뒤 매일 알림 저장을 누르면 됩니다. PC가 켜져 있고 프로그램이 실행 중일 때 한국 시간 기준으로 알림을 받습니다."
-          gh release download v1.0.0 --pattern WeatherAlarm.zip --dir check
+          gh api repos/cmyours/weather-iot/contents/public/WeatherAlarm.zip?ref=${GITHUB_SHA} --jq '.content' | base64 --decode > WeatherAlarm.zip
+          echo '850D8666A64DDE6AB07E7C59E9786BECF447627BA4766310DE2CAA00B4FAA669  WeatherAlarm.zip' | sha256sum -c -
+          gh release create v1.0.1 WeatherAlarm.zip --target ${GITHUB_SHA} --title "날씨 한눈에 Windows 알림 프로그램 v1.0.1" --notes "첫 실행 시 기본 지역을 서울로 변경했습니다. 기존 예약 지역은 유지됩니다. WeatherAlarm.zip의 압축을 풀고 WeatherAlarm.exe를 실행하세요. 지역과 시각을 선택한 뒤 매일 알림 저장을 누르면 됩니다. PC가 켜져 있고 프로그램이 실행 중일 때 한국 시간 기준으로 알림을 받습니다."
+          gh release download v1.0.1 --pattern WeatherAlarm.zip --dir check
           cmp WeatherAlarm.zip check/WeatherAlarm.zip
-          gh release view v1.0.0 --json url,isDraft,assets --jq '{url, isDraft, files: [.assets[].name]}'
+          gh release view v1.0.1 --json url,isDraft,assets --jq '{url, isDraft, files: [.assets[].name]}'

@@ -1,6 +1,6 @@
 import {cities,url,summarize} from '../../../lib/weather.mjs'
 export async function GET(request){
- const id=new URL(request.url).searchParams.get('city')??'chungju'
+ const id=new URL(request.url).searchParams.get('city')??'seoul'
  if(!Object.hasOwn(cities,id))return Response.json({error:'지원하지 않는 지역입니다.'},{status:400})
  try{
   const r=await fetch(url(id),{next:{revalidate:300},signal:AbortSignal.timeout(7500)})

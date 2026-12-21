@@ -4,7 +4,7 @@ import {cities,summarize,url} from '../lib/weather.mjs'
 import {sample} from '../lib/sample.mjs'
 
 export default function Page(){
- const [city,choose]=useState('chungju')
+ const [city,choose]=useState('seoul')
  const [demo,setDemo]=useState(false)
  const [nonce,refresh]=useState(0)
  const [data,set]=useState(null)
