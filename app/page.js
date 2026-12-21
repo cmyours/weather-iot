@@ -62,6 +62,15 @@ export default function Page(){
  <small>{x.sky}</small><em>{x.rain==null?'–':x.rain+'%'}</em></div>)}
  </div></div><footer>파란색은 강수 확률 · 기온 막대는 12시간 내 상대 높이</footer></section>
  </>}
+ <section className="download">
+ <div><h2>매일 날씨 알림</h2>
+ <p>원하는 시간에 PC에서 날씨와 외출 준비물을 받아보세요.</p>
+ <details><summary>설치 없이 사용하는 방법</summary>
+ <p>압축을 풀고 WeatherAlarm.exe를 실행하세요. 지역과 시간을 선택한 뒤 ‘매일 알림 저장’을 누르면 돼요.</p>
+ <p>한국 시간 기준으로 동작하며 PC가 켜져 있고 프로그램이 실행 중이어야 해요. 재부팅 후에는 다시 실행하세요.</p>
+ </details></div>
+ <a href="/WeatherAlarm.zip" download="WeatherAlarm.zip">Windows용 다운로드 <span>↓</span></a>
+ </section>
  <footer>한국 시간 기준 · <a href="https://open-meteo.com/">Open-Meteo</a> 모델 자료 · 5분마다 조회
  {!demo&&<button onClick={()=>{set(null);setDemo(true)}}>예시 화면 보기</button>}</footer>
  </main>
